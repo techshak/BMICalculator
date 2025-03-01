@@ -60,7 +60,7 @@ export default function SignInScreen() {
         const user = docSnap.data()
         if(user.email === formValues.email && `${user.password}` === formValues.password){
           setLoading(false)
-          router.replace("/dashboard")
+          router.replace("/(bottom-tabs)/dashboard")
         }else{
           setLoading(false)
           Alert.alert("Error","Incorrect email and password combination, please try again");

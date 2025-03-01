@@ -191,9 +191,9 @@ export default function CreatePasswordScreen() {
 						>
 							Let’s begin your BMI calculation journey! To provide you with accurate results and personalized insights, we’ll need some basic information about you. It only takes a moment, and we’ll guide you through each step.
 						</Text>
-						<PrimaryButton
+						<PrimaryButton 
 							title="START"
-							onPress={()=>{router.replace("/dashboard")}}
+							onPress={()=>{router.replace("/(bottom-tabs)/dashboard")}}
 							extrabuttonStyles={{width:"100%"}}
 						/>
 					</View>
