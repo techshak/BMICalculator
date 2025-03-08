@@ -4,7 +4,7 @@ import 'react-native-reanimated';
 import { SafeAreaView } from "react-native-safe-area-context";
 import PrimaryButton from "@/components/Button";
 import CustomTextInput from "@/components/TextInput";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
 import { getDoc, setDoc, doc } from "firebase/firestore";
 import { db } from "@/utils/firebase";
@@ -28,6 +28,36 @@ export default function SignUpScreen() {
   ]
   const [loading, setLoading] = useState(false);
 
+
+  const sendEmail = async(randomNumber:string)=>{
+    fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: {
+        "api-key": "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",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        sender: { name: "BMI Calculator", email: "carrowayjim379@gmail.com" },
+        to: [{ email:formValues.email }],
+        subject: "Welcome to BMI Calculator",
+        textContent: `Hello, here is your OTP ${randomNumber}`
+      })
+    })
+    .then(response => {response.json()})
+    .then(data => {
+      console.log("Email sent!", data, formValues.email)
+      setLoading(false)
+      router.navigate({
+        pathname:"/verify-otp",
+        params: {email: formValues.email}
+      })
+    })
+    .catch(error => {
+      console.error("Error:", error)
+      setLoading(false)
+    });
+  }
+
   const sendDataToFirebase = async () => {
     try {
       const checkRef = doc(db, "users", formValues.email); // Reference to the user's document
@@ -48,18 +78,16 @@ export default function SignUpScreen() {
 
       // Use email as the document ID
       const docRef = doc(db, "users", formValues.email);
+      const randomSixDigitNumber = Math.floor(100000 + Math.random() * 900000);
   
       await setDoc(docRef, {
         name: formValues.name,
         email: formValues.email,
         gender:formValues.gender,
-        physique:formValues.physique
+        physique:formValues.physique,
+        accountCode : randomSixDigitNumber
       })
-      setLoading(false)
-      router.navigate({
-        pathname:"/verify-otp",
-        params: {email: formValues.email}
-      })
+      sendEmail(`${randomSixDigitNumber}`)
     } catch (error) {
       setLoading(false)
       console.error("Error writing document: ", error);

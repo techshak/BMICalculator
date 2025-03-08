@@ -1,49 +1,522 @@
-import { Pressable, ScrollView, Text, TextInput, View, StyleSheet } from "react-native";
+import { Pressable, ScrollView, Text, TextInput, View, StyleSheet, Alert, ActivityIndicator, TouchableOpacity } from "react-native";
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useContext, useState } from "react";
 import { AnimatedCircularProgress } from 'react-native-circular-progress';
 import * as Progress from 'react-native-progress';
+import { BMIContext } from '@/utils/bmi-context';
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "@/utils/firebase";
+import PrimaryButton from "@/components/Button";
+import { MaterialIcons } from "@expo/vector-icons";
 
 export default function Results() {
-  const router = useRouter()
-  const [progress, setProgress] = useState(0.4)
+  const { bmiData } = useContext(BMIContext);
+  const [loading, setLoading] = useState(true);
+  const [userData, setUserData]= useState({
+    email: "", 
+    gender: "",
+    name: "",
+    physique: "",
+    weightType:""
+  })
+  const[progressValues,setProgressValues] = useState({
+    color:"",
+    progress:0,
+    pointValue:""
+  })
+  const [mealPlans, setMealPlans] = useState<{"snack":string,"breakfast": string, "day": number, "dinner": string, "lunch": string}[]>([]);
+  const [showMealPlans, setShowMealPlans] = useState(false);
+  const [currentDay, setCurrentDay] = useState(0);
+
+  const getUserDetails = async()=>{
+    try {
+      const checkRef = doc(db, "users", bmiData.email); // Reference to the user's document
+      const docSnap = await getDoc(checkRef); // Fetch the document
+      if(docSnap.exists()){
+        const user:any = docSnap.data()
+        setUserData(user)
+        fetchMealPlans(user.weightType)
+        setBMIProgress(user.weightType)
+        setLoading(false)
+      }else{
+        setLoading(false)
+        Alert.alert("Error","An error occured getting user data")
+      }
+    }catch(e){
+      setLoading(false)
+      Alert.alert("Error","An error occured getting user data")
+    }
+  }
+  const fetchMealPlans = async (bmiType:string) => {
+    try {
+      const docRef = doc(db, "bmiTypes", bmiType); // Fetch document for the BMI type
+      const docSnap = await getDoc(docRef);
+
+      if (docSnap.exists()) {
+        setMealPlans(docSnap.data().mealPlan || []);
+      } else {
+        console.log("No meal plans found for this BMI type.");
+      }
+    } catch (error) {
+      console.error("Error fetching meal plans:", error);
+    }
+  };
+
+  useFocusEffect(
+    useCallback(() => {
+      setLoading(true);
+        getUserDetails() 
+      return () => console.log("Screen unfocused"); // Cleanup function
+    }, [])
+  )
+  const setBMIProgress = (bmiCategory:string) => {
+    switch (bmiCategory) {
+      case "Underweight":
+        return setProgressValues({ progress: 20, color: "#8F8F8F", pointValue:"below 18 points"}); // Gray
+      case "Normal":
+        return setProgressValues({ progress: 40, color: "#19EC58", pointValue:"above 18 points but below 24" }); // Green
+      case "Overweight":
+        return setProgressValues({ progress: 60, color: "#FFAE00", pointValue:"above 25 points but below 29" }); // Yellow
+      case "Obese":
+        return setProgressValues({ progress: 80, color: "#FF0000", pointValue:"above 30 points" }); // Red
+      default:
+        return setProgressValues({ progress: 1, color: "#bdc3c7", pointValue:""}); // Gray (Invalid category)
+    }
+  };
+
 
   return (
     <SafeAreaView
       style={{
         flex: 1,
         padding:15,
-        justifyContent:"space-between"
+        justifyContent:"space-between",
       }}
     >
-      <View style={{flex:1}}>
-        <StatusBar style="dark" />
-        <Text
-          style={{
-            color:"black",
-            fontWeight:"bold",
-            fontSize:25,
-            paddingVertical:10
-          }}
-        >
-          Home
-        </Text>
-        <AnimatedCircularProgress
-          size={200}
-          width={15}
-          fill={50}
-          tintColor="#00e0ff"
-          lineCap="round"
-          arcSweepAngle={180}
-          rotation={270}
-          onAnimationComplete={() => console.log('onAnimationComplete')}
-          backgroundColor="#3d5875" 
-        />
+      {loading? 
+        <ActivityIndicator size={"large"}/>
+      :
+        <View style={{flex:1,justifyContent:"space-between"}}>
+          <StatusBar style="dark" />
+          <>
 
-      </View>
+            <TouchableOpacity
+              style={{flexDirection:"row", alignItems:"center"}}
+              onPress={() => {
+                setShowMealPlans(false)
+              }}
+            >
+              <MaterialIcons
+                name="play-arrow"
+                size={20}
+                color={"black"}
+                style={{ transform: [{ rotate: "180deg" }] }}
+              />
+              <Text
+                style={{
+                  color:"black",
+                  fontWeight:"bold",
+                  fontSize:25,
+                  paddingVertical:10,
+                }}
+              >
+                Home
+              </Text>
+            </TouchableOpacity>
+    
+            { !showMealPlans ?
+              <>
+              {mealPlans.length > 0 ?
+                <>
+                  <View
+                    style={{
+                      // alignItems:"center"
+                      alignItems:"center",
+                      flex:1
+                    }}
+                  >
+                    <AnimatedCircularProgress
+                      size={200}
+                      width={10}
+                      fill={progressValues.progress}
+                      tintColor={progressValues.color}
+                      lineCap="round"
+                      arcSweepAngle={180}
+                      rotation={270}
+                      backgroundColor="#000" 
+                    />
+                    <View
+                      style={{
+                        marginTop:-110
+                      }}
+                    >
+                      <Text
+                        style={{
+                          color:"black",
+                          fontWeight:"bold",
+                          fontSize:25,
+                          textAlign:"center"
+                        }}
+                      >
+                        BMI Index
+                      </Text>
+                      <View
+                        style={{
+                          height:34,
+                          width:34,
+                          borderRadius:10,
+                          backgroundColor: progressValues.color,
+                          alignSelf:"center",
+                          marginTop:5
+                        }}
+                      />
+                      <Text
+                        style={{
+                          color:"black",
+                          fontSize:10,
+                          textAlign:"center"
+                        }}
+                      >
+                        {userData.weightType}
+                      </Text>
+                      <Text
+                        style={{
+                          color:"black",
+                          fontSize:25,
+                          paddingVertical:10,
+                          textAlign:"center"
+                        }}
+                      >
+                        Choose Meal Plan
+                      </Text>
+                      <Text
+                        style={{
+                          color:"black",
+                          fontSize:15,
+                          marginVertical:2
+                        }}
+                      >
+                        <View
+                          style={{
+                            height:5,
+                            width:5,
+                            backgroundColor:"black",
+                            borderRadius:10,
+                            marginEnd:3
+                          }}
+                        />
+                        {`  Your BMI index result is ${progressValues.pointValue}`}
+                      </Text>
+                      <Text
+                        style={{
+                          color:"black",
+                          fontSize:15,
+                          marginVertical:2
+                        }}
+                      >
+                        <View
+                          style={{
+                            height:5,
+                            width:5,
+                            backgroundColor:"black",
+                            borderRadius:10,
+                            marginEnd:3
+                          }}
+                        />
+                        {`  Your weight falls into the ${userData.weightType} category`}
+                      </Text>
+                      <Text
+                        style={{
+                          color:"black",
+                          fontSize:15,
+                          marginVertical:2
+                        }}
+                      >
+                        <View
+                          style={{
+                            height:5,
+                            width:5,
+                            backgroundColor:"black",
+                            borderRadius:10,
+                            marginEnd:3
+                          }}
+                        />
+                        {"  View your meal plan below"}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <PrimaryButton
+                    title="SHOW MEAL PLAN"
+                    textColor="#000"
+                    onPress={()=>{setShowMealPlans(true)}}
+                    extrabuttonStyles={{width:"100%",backgroundColor:progressValues.color}}
+                  />
+                </>
+              :
+                <View
+                  style={{
+                    // alignItems:"center"
+                    alignItems:"center",
+                    flex:1
+                  }}
+                >
+                  <Text
+                    style={{
+                      color:"black",
+                      fontSize:25,
+                      textAlign:"center"
+                    }}
+                  >
+                    Calculate your BMI to see the details of your weight type and a meal plan tailored for you
+                  </Text>
+                </View>
+              }
+              </>
+            :
+              <View
+                style={{
+                  // alignItems:"center"
+                  alignItems:"center",
+                  flex:1
+                }}
+              >
+                <Text
+                  style={{
+                    color:"black",
+                    fontSize:24,
+                    paddingVertical:15,
+                    textAlign:"center"
+                  }}
+                >
+                  7 Days Meal Plan
+                </Text>
+                <View 
+                  style={{
+                    backgroundColor:"#000",
+                    padding:15,
+                    width:"100%",
+                    alignSelf:"baseline",
+                    borderRadius:20
+                  }}
+                >
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      marginBottom: 10
+                    }}
+                  >
+                    <View
+                      style={{
+                        backgroundColor:"white",
+                        flex:1,
+                        borderTopLeftRadius:6,
+                        borderBottomLeftRadius:6,
+                        height:50,
+                        alignItems:"center",
+                        justifyContent:"center"
+                      }}
+                    >
+                      <Text>
+                        Breakfast
+                      </Text>
+                    </View>
+                    <View
+                      style={{
+                        backgroundColor:"white",
+                        borderTopRightRadius:6,
+                        borderBottomRightRadius:6,
+                        marginStart:5,
+                        flex:3,
+                        height:50,
+                        alignItems:"center",
+                        justifyContent:"center"
+                      }}
+                    >
+                      <Text>
+                        {mealPlans[currentDay]?.breakfast}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <View
+                    style={{
+                      flexDirection:"row",
+                      marginBottom: 10
+                    }}
+                  >
+                    <View
+                      style={{
+                        backgroundColor:"white",
+                        flex:1,
+                        borderTopLeftRadius:6,
+                        borderBottomLeftRadius:6,
+                        height:50,
+                        alignItems:"center",
+                        justifyContent:"center"
+                      }}
+                    >
+                      <Text>
+                        Lunch
+                      </Text>
+                    </View>
+                    <View
+                      style={{
+                        backgroundColor:"white",
+                        borderTopRightRadius:6,
+                        borderBottomRightRadius:6,
+                        marginStart:5,
+                        flex:3,
+                        height:50,
+                        alignItems:"center",
+                        justifyContent:"center"
+                      }}
+                    >
+                      <Text>
+                        {mealPlans[currentDay]?.lunch}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <View
+                    style={{
+                      flexDirection:"row",
+                      marginBottom: 10
+                    }}
+                  >
+                    <View
+                      style={{
+                        backgroundColor:"white",
+                        flex:1,
+                        borderTopLeftRadius:6,
+                        borderBottomLeftRadius:6,
+                        height:50,
+                        alignItems:"center",
+                        justifyContent:"center"
+                      }}
+                    >
+                      <Text>
+                        Snack
+                      </Text>
+                    </View>
+                    <View
+                      style={{
+                        backgroundColor:"white",
+                        borderTopRightRadius:6,
+                        borderBottomRightRadius:6,
+                        marginStart:5,
+                        flex:3,
+                        height:50,
+                        alignItems:"center",
+                        justifyContent:"center"
+                      }}
+                    >
+                      <Text>
+                        {mealPlans[currentDay]?.snack}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <View
+                    style={{
+                      flexDirection:"row",
+                      marginBottom: 10
+                    }}
+                  >
+                    <View
+                      style={{
+                        backgroundColor:"white",
+                        flex:1,
+                        borderTopLeftRadius:6,
+                        borderBottomLeftRadius:6,
+                        height:50,
+                        alignItems:"center",
+                        justifyContent:"center"
+                      }}
+                    >
+                      <Text>
+                        Dinner
+                      </Text>
+                    </View>
+                    <View
+                      style={{
+                        backgroundColor:"white",
+                        borderTopRightRadius:6,
+                        borderBottomRightRadius:6,
+                        marginStart:5,
+                        flex:3,
+                        height:50,
+                        alignItems:"center",
+                        justifyContent:"center"
+                      }}
+                    >
+                      <Text>
+                        {mealPlans[currentDay]?.dinner}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      marginTop: 50
+                    }}
+                  >
+                    <TouchableOpacity
+                      onPress={() => {
+                        if (currentDay > 0) {
+                          setCurrentDay(currentDay - 1);
+                        }
+                      }}
+                      disabled={currentDay === 0}
+                    >
+                      <MaterialIcons
+                        name="play-arrow"
+                        size={50}
+                        color={currentDay === 0 ? "gray" : "white"}
+                        style={{ transform: [{ rotate: "180deg" }] }}
+                      />
+                    </TouchableOpacity>
+
+                    <Text
+                      style={{
+                        color: "white",
+                        fontSize: 25,
+                        paddingVertical: 10,
+                        textAlign: "center",
+                        fontWeight: "bold",
+                      }}
+                    >
+                      DAY {`${mealPlans[currentDay]?.day}`}
+                    </Text>
+
+                    <TouchableOpacity
+                      onPress={() => {
+                        if (currentDay < 4) {
+                          setCurrentDay(currentDay + 1);
+                        }
+                      }}
+                      disabled={currentDay === 4}
+                    >
+                      <MaterialIcons
+                        name="play-arrow"
+                        size={50}
+                        color={currentDay === 4 ? "gray" : "white"}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                  
+                </View>
+              </View>
+            }
+          </>
+        </View>
+      }
     </SafeAreaView>
   );
 }

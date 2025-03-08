@@ -5,6 +5,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import 'react-native-reanimated';
+import { BMIProvider } from '@/utils/bmi-context'
 
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
@@ -27,16 +28,18 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="index" options={{ headerShown: false }} />
-        <Stack.Screen name="sign-up" options={{ headerShown: false }}  />
-        <Stack.Screen name="sign-in" options={{ headerShown: false }}  />
-        <Stack.Screen name="verify-otp" options={{ headerShown: false }}  />
-        <Stack.Screen name="create-password" options={{ headerShown: false }}  />
-        <Stack.Screen name="(bottom-tabs)" options={{ headerShown: false }}  />
-        <Stack.Screen name="reset-password" options={{ headerShown: false }}  />
-      </Stack>
-      <StatusBar style="light" />
+      <BMIProvider>
+        <Stack>
+          <Stack.Screen name="index" options={{ headerShown: false }} />
+          <Stack.Screen name="sign-up" options={{ headerShown: false }}  />
+          <Stack.Screen name="sign-in" options={{ headerShown: false }}  />
+          <Stack.Screen name="verify-otp" options={{ headerShown: false }}  />
+          <Stack.Screen name="create-password" options={{ headerShown: false }}  />
+          <Stack.Screen name="(bottom-tabs)" options={{ headerShown: false }}  />
+          <Stack.Screen name="reset-password" options={{ headerShown: false }}  />
+        </Stack>
+        <StatusBar style="light" />
+      </BMIProvider>
     </ThemeProvider>
   );
 }

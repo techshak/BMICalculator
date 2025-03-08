@@ -16,6 +16,32 @@ export default function ResetPassword() {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const sendEmail = async(randomNumber:string)=>{
+    fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: {
+        "api-key": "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",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        sender: { name: "BMI Calculator", email: "carrowayjim379@gmail.com" },
+        to: [{ email:email }],
+        subject: "Password reset BMI Calculator",
+        textContent: `Hello, here is your new password ${randomNumber}`
+      })
+    })
+    .then(response => {response.json()})
+    .then(data => {
+      console.log("Email sent!", data, email)
+      Alert.alert("Success",`Your password reset was successfull, your new password has been sent to your registered email`);
+        setLoading(false)
+    })
+    .catch(error => {
+      console.error("Error:", error)
+      setLoading(false)
+    });
+  }
+
   const updateUserPassword = async () => {
     if (!email) {
       console.error("Email is required!");
@@ -32,8 +58,7 @@ export default function ResetPassword() {
         await updateDoc(docRef, {
           password: randomSixDigitNumber, // Adding the new field
         });
-        Alert.alert("Success",`Your password reset was successfull, your new password is ${randomSixDigitNumber}`);
-        setLoading(false)
+        sendEmail(`${randomSixDigitNumber}`)
         return;
       }
       Alert.alert("Error","Error updating password.");

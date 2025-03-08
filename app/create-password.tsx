@@ -193,7 +193,12 @@ export default function CreatePasswordScreen() {
 						</Text>
 						<PrimaryButton 
 							title="START"
-							onPress={()=>{router.replace("/(bottom-tabs)/dashboard")}}
+							onPress={()=>{
+                router.replace({
+                  pathname:"/(bottom-tabs)/dashboard",
+                  params: {email: email}
+                })
+              }}
 							extrabuttonStyles={{width:"100%"}}
 						/>
 					</View>

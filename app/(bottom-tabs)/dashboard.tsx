@@ -1,26 +1,37 @@
-import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Alert, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 import { SafeAreaView } from "react-native-safe-area-context";
 import PrimaryButton from "@/components/Button";
-import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useContext, useEffect, useState } from "react";
 import { MaterialIcons } from "@expo/vector-icons";
+import { doc, getDoc, updateDoc } from "firebase/firestore";
+import { db } from "@/utils/firebase";
+import { BMIContext } from '@/utils/bmi-context'
 
 export default function Dashboard() {
-  const router = useRouter()
+  const { email } = useLocalSearchParams();
+  const { updateBMI } = useContext(BMIContext);
+  const [loading, setLoading] = useState(true);
   const[weight, setWeight] = useState({
     weight:100,
     type:"Kg"
   });
   const[height, setHeight] = useState({
     value:130,
-    type:"Ft"
+    type:"cm"
   });
-  const weightTypes = [{key:"Kg",value:"Kg"},{key:"Lb",value:"Lb"}];
-  const heightypes =[{key:"M",value:"M"},{key:"Ft",value:"Ft"}];
+  const weightTypes = [{key:"Kg",value:"Kg"}];
+  const heightypes =[{key:"cm",value:"cm"}];
   const [age, setAge]= useState(20);
   const heights = Array.from({ length: 300 - 130 + 1 }, (_, i) => 130 + i);
+  const [userData, setUserData]= useState({
+    "email": "", 
+    "gender": "",
+    "name": "",
+    "physique": ""
+  })
 
   const calculateBMI = () => {
     let weightNum = weight.weight;
@@ -41,31 +52,83 @@ export default function Dashboard() {
       heightNum = heightNum * 0.3048; // Convert feet to meters
     } else if (height.type === "In") {
       heightNum = heightNum * 0.0254; // Convert inches to meters
+    }else{
+      heightNum = heightNum / 100; // Convert cm to meters
     }
 
     // BMI formula (kg/m²)
     const bmiValue = weightNum / (heightNum * heightNum);
-    // setBmi(bmiValue.toFixed(2));
-    // setCategory(getBMICategory(bmiValue));
+    getBMICategory(bmiValue);
   };
+
+  const updateCategory = async (category:string) => {
+     
+      if (!email) {
+        console.error("Email is required!");
+        return;
+      }
+      setLoading(true)
+    
+      try {
+        const docRef = doc(db, "users", email); // Reference to the user document
+    
+        await updateDoc(docRef, {
+          weightType: category, // Adding the new field
+        });
+        setLoading(false)
+        Alert.alert("Result",`You are ${category}, use the results tab to view meal plan`);
+      } catch (error) {
+        setLoading(false)
+        console.error("Error updating user: ", error);
+        Alert.alert("Error","Failed to Complete Calculation, please try again");
+      }
+    };
+
+  const getUserDetails = async()=>{
+    try {
+      const checkRef = doc(db, "users", email); // Reference to the user's document
+      const docSnap = await getDoc(checkRef); // Fetch the document
+      if(docSnap.exists()){
+        const user:any = docSnap.data()
+        setUserData(user)
+        updateBMI(user)
+        setLoading(false)
+      }else{
+        setLoading(false)
+        Alert.alert("Error","An error occured getting user data")
+      }
+    }catch(e){
+      setLoading(false)
+      Alert.alert("Error","An error occured getting user data")
+    }
+  }
+
+  useEffect(()=>{
+    getUserDetails()
+  },[])
 
   const getBMICategory = (bmiValue: any) => {
-    if (bmiValue < 18.5) return "Underweight";
-    if (bmiValue < 24.9) return "Normal weight";
-    if (bmiValue < 29.9) return "Overweight";
-    return "Obese";
+    if (bmiValue < 18.5){ 
+      updateCategory("Underweight")
+    }
+    else if (bmiValue < 24.9) {
+      updateCategory("Normal")
+    }
+    else if (bmiValue < 29.9) {
+      updateCategory("Overweight")
+    } else {
+      updateCategory("Obese")
+    };
   };
-
 
   return (
     <SafeAreaView
       style={{
-        flex: 1,
         padding:15,
-        justifyContent:"space-between"
+        flex:1
       }}
     >
-      <View style={{flex:1}}>
+      <View>
         <StatusBar style="dark" />
         <Text
           style={{
@@ -85,8 +148,7 @@ export default function Dashboard() {
             borderColor:"black",
             padding:5,
             marginBottom:10,
-            maxHeight:115,
-            flex:1
+            height:115,
           }}
         >
           <Text
@@ -142,7 +204,7 @@ export default function Dashboard() {
             )}
 
           </ScrollView>
-          <View style={{alignItems:'center',flexDirection:"row",alignSelf:"flex-end",flex:1,justifyContent:"flex-end"}}>
+          <View style={{alignItems:'center',flexDirection:"row",alignSelf:"flex-end",justifyContent:"flex-end"}}>
             {heightypes.map((item)=>
               <Pressable
                 key={item.key}
@@ -183,8 +245,7 @@ export default function Dashboard() {
             marginBottom:10,
             flexDirection:"row",
             justifyContent:"space-between",
-            maxHeight:80,
-            flex:3
+            height:80,
           }}
         >
           <Text
@@ -207,8 +268,8 @@ export default function Dashboard() {
             <Pressable
               style={{
                 backgroundColor:"black",
-                height:15,
-                width:15,
+                height:25,
+                width:25,
                 borderRadius:25,
                 alignItems:"center",
                 justifyContent:"center"
@@ -218,7 +279,7 @@ export default function Dashboard() {
                 weight:Number(weight.weight)+1
               })}
             >
-              <MaterialIcons name="add" size={10} color="white" />
+              <MaterialIcons name="add" size={15} color="white" />
             </Pressable>
             <TextInput
               value={`${weight.weight}`}
@@ -237,8 +298,8 @@ export default function Dashboard() {
             <Pressable
               style={{
                 backgroundColor:"black",
-                height:15,
-                width:15,
+                height:25,
+                width:25,
                 borderRadius:25,
                 alignItems:"center",
                 justifyContent:"center"
@@ -248,7 +309,7 @@ export default function Dashboard() {
                 weight:Number(weight.weight)-1
               })}
             >
-              <MaterialIcons name="remove" size={10} color="white" />
+              <MaterialIcons name="remove" size={15} color="white" />
             </Pressable>
           </View>
           <View style={{alignItems:'center',flexDirection:"row",alignSelf:"flex-end",flex:1,justifyContent:"flex-end"}}>
@@ -291,8 +352,7 @@ export default function Dashboard() {
             marginBottom:10,
             flexDirection:"row",
             justifyContent:"space-between",
-            maxHeight:80,
-            flex:3
+            height:80,
           }}
         >
           <Text
@@ -315,15 +375,15 @@ export default function Dashboard() {
             <Pressable
               style={{
                 backgroundColor:"black",
-                height:15,
-                width:15,
+                height:25,
+                width:25,
                 borderRadius:25,
                 alignItems:"center",
                 justifyContent:"center"
               }}
               onPress={()=>setAge(age+1)}
             >
-              <MaterialIcons name="add" size={10} color="white" />
+              <MaterialIcons name="add" size={15} color="white" />
             </Pressable>
             <TextInput
               value={`${age}`}
@@ -339,15 +399,15 @@ export default function Dashboard() {
             <Pressable
               style={{
                 backgroundColor:"black",
-                height:15,
-                width:15,
+                height:25,
+                width:25,
                 borderRadius:25,
                 alignItems:"center",
                 justifyContent:"center"
               }}
               onPress={()=>setAge(age-1)}
             >
-              <MaterialIcons name="remove" size={10} color="white" />
+              <MaterialIcons name="remove" size={15} color="white" />
             </Pressable>
           </View>
           <View style={{flex:1}}/>
@@ -362,8 +422,7 @@ export default function Dashboard() {
             marginBottom:10,
             flexDirection:"row",
             justifyContent:"space-between",
-            maxHeight:80,
-            flex:3
+            height:80,
           }}
         >
           <Text
@@ -391,7 +450,7 @@ export default function Dashboard() {
                 alignSelf:"center"
               }}
             >
-              Male
+              {userData.gender || "Loading..."}
             </Text>
           </View>
           <View style={{flex:1}}/>
@@ -399,10 +458,13 @@ export default function Dashboard() {
       </View>
       <PrimaryButton
         title="CALCULATE"
-        onPress={()=>{}}
-        // isLoading={loading}
-        extrabuttonStyles={{width:"100%"}}
+        onPress={()=>{
+          calculateBMI()
+        }}
+        isLoading={loading}
+        extrabuttonStyles={{width:"100%", marginTop:"20%"}}
       />
+      
     </SafeAreaView>
   );
 }

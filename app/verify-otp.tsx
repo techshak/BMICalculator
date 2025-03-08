@@ -1,29 +1,48 @@
-import { Alert, Pressable, Text, TextInput, View } from "react-native";
+import { Alert, Keyboard, Pressable, Text, TextInput, View } from "react-native";
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 import { SafeAreaView } from "react-native-safe-area-context";
 import PrimaryButton from "@/components/Button";
 import CustomTextInput from "@/components/TextInput";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter, useLocalSearchParams } from "expo-router";
+import { doc, updateDoc, getDoc } from "firebase/firestore";
+import { db } from "@/utils/firebase";
 
 export default function VerifyOTPScreen() {
 
   const router = useRouter();
   const [otp, setotp] = useState("");
   const { email } = useLocalSearchParams();
+  useEffect(()=>{
+    if(otp.length === 6){
+      Keyboard.dismiss()
+    }
+  },[otp])
 
-  const handleSubmit = () => {
+  const handleSubmit = async()=> {
     if (!otp) {
       Alert.alert("Warning", "Please provide an otp");
     } else if (otp.length<6) {
       Alert.alert("Warning", "Please provide a valid otp");
     }else {
+      const docRef = doc(db, "users", email); // Reference to the user document
+      const docSnap = await getDoc(docRef); // Fetch the document
 
-      router.navigate({
-        pathname:"/create-password",
-        params: {email: email}
-      })
+      if (docSnap.exists()) {
+        const user = docSnap.data()
+        if(user.accountCode === Number(otp)){
+          router.navigate({
+            pathname:"/create-password",
+            params: {email: email}
+          })
+        }else{
+          Alert.alert("Error", "Please provide the otp sent to your registered email address");
+        }
+        return;
+      }
+
+      
     }
   };
 
