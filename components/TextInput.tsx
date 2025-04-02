@@ -20,7 +20,7 @@ const CustomTextInput=(props:{
         borderColor:"black",
         flexDirection:"row",
         paddingHorizontal:10,
-        paddingVertical:5,
+        paddingVertical:10,
         ...props.extraContainerStyles,
       }}
     >

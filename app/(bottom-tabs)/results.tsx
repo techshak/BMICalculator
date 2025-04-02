@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, Text, TextInput, View, StyleSheet, Alert, ActivityIndicator, TouchableOpacity } from "react-native";
+import { Pressable, ScrollView, Text, TextInput, View, StyleSheet, Alert, ActivityIndicator, TouchableOpacity, FlatList } from "react-native";
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -11,6 +11,7 @@ import { doc, getDoc } from "firebase/firestore";
 import { db } from "@/utils/firebase";
 import PrimaryButton from "@/components/Button";
 import { MaterialIcons } from "@expo/vector-icons";
+import moment from "moment";
 
 export default function Results() {
   const { bmiData } = useContext(BMIContext);
@@ -30,6 +31,8 @@ export default function Results() {
   const [mealPlans, setMealPlans] = useState<{"snack":string,"breakfast": string, "day": number, "dinner": string, "lunch": string}[]>([]);
   const [showMealPlans, setShowMealPlans] = useState(false);
   const [currentDay, setCurrentDay] = useState(0);
+  const [history,setHistory] = useState<any[]>([]);
+  const [showHistory, setShowHistory] = useState(false);
 
   const getUserDetails = async()=>{
     try {
@@ -40,6 +43,7 @@ export default function Results() {
         setUserData(user)
         fetchMealPlans(user.weightType)
         setBMIProgress(user.weightType)
+        setHistory(docSnap.data().bmiHistory.reverse() || [])
         setLoading(false)
       }else{
         setLoading(false)
@@ -96,6 +100,7 @@ export default function Results() {
         justifyContent:"space-between",
       }}
     >
+      
       {loading? 
         <ActivityIndicator size={"large"}/>
       :
@@ -103,33 +108,54 @@ export default function Results() {
           <StatusBar style="dark" />
           <>
 
-            <TouchableOpacity
-              style={{flexDirection:"row", alignItems:"center"}}
-              onPress={() => {
-                setShowMealPlans(false)
-              }}
-            >
-              <MaterialIcons
-                name="play-arrow"
-                size={20}
-                color={"black"}
-                style={{ transform: [{ rotate: "180deg" }] }}
-              />
-              <Text
-                style={{
-                  color:"black",
-                  fontWeight:"bold",
-                  fontSize:25,
-                  paddingVertical:10,
+            { showMealPlans &&
+              <TouchableOpacity
+                style={{flexDirection:"row", alignItems:"center"}}
+                onPress={() => {
+                  setShowMealPlans(false)
                 }}
               >
-                Home
-              </Text>
-            </TouchableOpacity>
-    
+                <MaterialIcons
+                  name="play-arrow"
+                  size={20}
+                  color={"black"}
+                  style={{ transform: [{ rotate: "180deg" }] }}
+                />
+                <Text
+                  style={{
+                    color:"black",
+                    fontWeight:"bold",
+                    fontSize:25,
+                    paddingVertical:10,
+                  }}
+                >
+                  Back
+                </Text>
+              </TouchableOpacity>
+            }
+            {history.length > 0 && !showMealPlans &&
+              <TouchableOpacity
+                style={{flexDirection:"row", alignItems:"center"}}
+                onPress={() => {
+                  setShowHistory(!showHistory)
+                }}
+              >
+                <Text
+                  style={{
+                    color:"black",
+                    fontWeight:"bold",
+                    fontSize:25,
+                    paddingTop:10,
+                    paddingBottom:20
+                  }}
+                >
+                  {showHistory? "Hide History":"View History"}
+                </Text>
+              </TouchableOpacity>
+            }
             { !showMealPlans ?
               <>
-              {mealPlans.length > 0 ?
+              {mealPlans.length > 0 && !showHistory ?
                 <>
                   <View
                     style={{
@@ -161,7 +187,7 @@ export default function Results() {
                           textAlign:"center"
                         }}
                       >
-                        BMI Index
+                        {userData.weightType}
                       </Text>
                       <View
                         style={{
@@ -180,7 +206,7 @@ export default function Results() {
                           textAlign:"center"
                         }}
                       >
-                        {userData.weightType}
+                        BMI Index 
                       </Text>
                       <Text
                         style={{
@@ -257,23 +283,45 @@ export default function Results() {
                   />
                 </>
               :
-                <View
-                  style={{
-                    // alignItems:"center"
-                    alignItems:"center",
-                    flex:1
-                  }}
-                >
-                  <Text
+              <>
+                {showHistory ?
+                  <FlatList
+                    showsHorizontalScrollIndicator={false}
+                    showsVerticalScrollIndicator={false}
+                    data={history}
+                    renderItem={({item,index})=>
+                      <View key={index} style={{borderWidth:1,borderRadius:10, padding:7,marginBottom:15}}>
+                        <View style={{flexDirection:"row",justifyContent:"space-between"}}>
+                          <Text>{item?.category}</Text>
+                          <Text>{item?.bmiValue.toFixed(2)}</Text>
+                        </View>
+                        <View style={{flexDirection:"row",justifyContent:"space-between",marginTop:3}}>
+                          <Text>{moment(item?.date).format("MM-DD-YYYY")}</Text>
+                          <Text>{moment(item?.date).format("h:mm A")}</Text>
+                        </View>
+                      </View>
+                    }
+                  />
+                :
+                  <View
                     style={{
-                      color:"black",
-                      fontSize:25,
-                      textAlign:"center"
+                      // alignItems:"center"
+                      alignItems:"center",
+                      flex:1
                     }}
                   >
-                    Calculate your BMI to see the details of your weight type and a meal plan tailored for you
-                  </Text>
-                </View>
+                    <Text
+                      style={{
+                        color:"black",
+                        fontSize:25,
+                        textAlign:"center"
+                      }}
+                    >
+                      Calculate your BMI to see the details of your weight type and a meal plan tailored for you
+                    </Text>
+                  </View>
+                }
+              </>
               }
               </>
             :
@@ -497,16 +545,16 @@ export default function Results() {
 
                     <TouchableOpacity
                       onPress={() => {
-                        if (currentDay < 4) {
+                        if (currentDay < 6) {
                           setCurrentDay(currentDay + 1);
                         }
                       }}
-                      disabled={currentDay === 4}
+                      disabled={currentDay === 6}
                     >
                       <MaterialIcons
                         name="play-arrow"
                         size={50}
-                        color={currentDay === 4 ? "gray" : "white"}
+                        color={currentDay === 6 ? "gray" : "white"}
                       />
                     </TouchableOpacity>
                   </View>

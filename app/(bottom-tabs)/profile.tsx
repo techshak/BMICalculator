@@ -157,7 +157,7 @@ export default function Profile() {
                     textAlign:"center"
                   }}
                 >
-                  BMI Index
+                  {userData.weightType}
                 </Text>
                 <View
                   style={{
@@ -176,7 +176,7 @@ export default function Profile() {
                     textAlign:"center"
                   }}
                 >
-                  {userData.weightType}
+                  BMI Index
                 </Text>
 
               </View>

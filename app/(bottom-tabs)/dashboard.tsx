@@ -6,7 +6,7 @@ import PrimaryButton from "@/components/Button";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useContext, useEffect, useState } from "react";
 import { MaterialIcons } from "@expo/vector-icons";
-import { doc, getDoc, updateDoc } from "firebase/firestore";
+import { doc, getDoc, updateDoc, arrayUnion } from "firebase/firestore";
 import { db } from "@/utils/firebase";
 import { BMIContext } from '@/utils/bmi-context'
 
@@ -61,7 +61,7 @@ export default function Dashboard() {
     getBMICategory(bmiValue);
   };
 
-  const updateCategory = async (category:string) => {
+  const updateCategory = async (category:string, bmiValue:number) => {
      
       if (!email) {
         console.error("Email is required!");
@@ -71,9 +71,16 @@ export default function Dashboard() {
     
       try {
         const docRef = doc(db, "users", email); // Reference to the user document
+
+        const newBMIEntry = {
+          bmiValue,
+          category,
+          date: new Date().toISOString(),
+        };
     
         await updateDoc(docRef, {
           weightType: category, // Adding the new field
+          bmiHistory: arrayUnion(newBMIEntry), // Append to existing history
         });
         setLoading(false)
         Alert.alert("Result",`You are ${category}, use the results tab to view meal plan`);
@@ -108,16 +115,17 @@ export default function Dashboard() {
   },[])
 
   const getBMICategory = (bmiValue: any) => {
+
     if (bmiValue < 18.5){ 
-      updateCategory("Underweight")
+      updateCategory("Underweight",bmiValue)
     }
     else if (bmiValue < 24.9) {
-      updateCategory("Normal")
+      updateCategory("Normal", bmiValue)
     }
     else if (bmiValue < 29.9) {
-      updateCategory("Overweight")
+      updateCategory("Overweight", bmiValue)
     } else {
-      updateCategory("Obese")
+      updateCategory("Obese", bmiValue)
     };
   };
 

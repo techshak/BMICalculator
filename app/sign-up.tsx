@@ -60,7 +60,7 @@ export default function SignUpScreen() {
 
   const sendDataToFirebase = async () => {
     try {
-      const checkRef = doc(db, "users", formValues.email); // Reference to the user's document
+      const checkRef = doc(db, "users", formValues.email.toLowerCase()); // Reference to the user's document
       const docSnap = await getDoc(checkRef); // Fetch the document
       if (docSnap.exists()) {
         const user = docSnap.data()

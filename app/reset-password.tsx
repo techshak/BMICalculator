@@ -32,7 +32,6 @@ export default function ResetPassword() {
     })
     .then(response => {response.json()})
     .then(data => {
-      console.log("Email sent!", data, email)
       Alert.alert("Success",`Your password reset was successfull, your new password has been sent to your registered email`);
         setLoading(false)
     })

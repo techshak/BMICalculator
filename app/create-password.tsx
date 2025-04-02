@@ -34,7 +34,7 @@ export default function CreatePasswordScreen() {
     setLoading(true)
   
     try {
-      const docRef = doc(db, "users", email); // Reference to the user document
+      const docRef = doc(db, "users", `${email}`.toLowerCase()); // Reference to the user document
   
       await updateDoc(docRef, {
         password: formValues.password, // Adding the new field

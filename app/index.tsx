@@ -1,4 +1,4 @@
-import { Text, View } from "react-native";
+import { Text, View, Image } from "react-native";
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -29,8 +29,13 @@ export default function Index() {
       >
         BMI CALCULATOR APP
       </Text>
-      <View>
-        <Text
+      <Image
+        source={require('../assets/BMI.gif')}
+        style={{flex:1}}
+      />
+
+      <View style={{width:"100%"}}>
+        {/* <Text
           style={{
             color:"white",
             fontWeight:"500",
@@ -39,9 +44,19 @@ export default function Index() {
           }}
         >
           Click continue to get started
-        </Text>
+        </Text> */}
         <PrimaryButton
-          title="CONTINUE"
+          title="CONTINUE AS ADMIN"
+          textColor="black"
+          onPress={()=>{router.navigate("/admin-sign-in")}}
+          extrabuttonStyles={{
+            width:"100%",
+            backgroundColor:"white",
+            marginBottom:10,
+          }}
+        />
+        <PrimaryButton
+          title="CONTINUE AS USER"
           textColor="black"
           onPress={()=>{router.navigate("/sign-up")}}
           extrabuttonStyles={{

@@ -58,7 +58,7 @@ export default function SignInScreen() {
       const docSnap = await getDoc(docRef); // Fetch the document
       if (docSnap.exists()) {
         const user = docSnap.data()
-        if(user.email === formValues.email && `${user.password}` === formValues.password){
+        if(user.email.toLowerCase() === formValues.email.toLowerCase()  && `${user.password}` === formValues.password){
           setLoading(false)
           router.replace({
             pathname:"/(bottom-tabs)/dashboard",
