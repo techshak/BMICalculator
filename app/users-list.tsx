@@ -9,6 +9,7 @@ import { useRouter } from "expo-router";
 import { collection, getDocs, doc } from "firebase/firestore";
 import { db } from "@/utils/firebase";
 import moment from "moment";
+import { MaterialIcons } from "@expo/vector-icons";
 
 export default function UserListScreen() {
 
@@ -38,6 +39,21 @@ export default function UserListScreen() {
     }
   };  
 
+  const getbackgroundColor = (bmiCategory:string) => {
+    switch (bmiCategory) {
+      case "Underweight":
+        return  "#8F8F8F"
+      case "Normal":
+        return  "#19EC58"
+      case "Overweight":
+        return "#FFAE00"
+      case "Obese":
+        return "#FF0000"
+      default:
+        return "#bdc3c7"
+    }
+  };
+
   return (
     <SafeAreaView
       style={{
@@ -46,7 +62,6 @@ export default function UserListScreen() {
         justifyContent:"space-between",
         padding:15
       }}
-
     >
       <StatusBar style="dark" />
       <View 
@@ -55,16 +70,26 @@ export default function UserListScreen() {
           alignItems:"center"
         }}
       >
-        <Text
-          style={{
-            color:"black",
-            fontWeight:"600",
-            fontSize:35,
-            marginVertical:20
-          }}
-        >
-          User List
-        </Text>
+        <View style={{flexDirection:'row',justifyContent:"space-between",width:"100%", alignItems:"center"}}>
+
+            <MaterialIcons
+                name="play-arrow"
+                size={20}
+                color={"black"}
+                style={{ transform: [{ rotate: "180deg" }] }}
+            />
+            <Text
+                style={{
+                    color:"black",
+                    fontWeight:"bold",
+                    fontSize:22,
+                    marginVertical:20
+                }}
+            >
+            User's List
+            </Text>
+            <View/>
+        </View>
         {loading&&<ActivityIndicator size={"large"}/>}
         <FlatList
             showsHorizontalScrollIndicator={false}
@@ -79,20 +104,31 @@ export default function UserListScreen() {
                     }} 
                     key={index} 
                     style={{
-                        borderWidth:1,
-                        borderRadius:10, 
+                        borderRadius:30, 
                         padding:7,
-                        marginBottom:15
+                        marginBottom:15,
+                        backgroundColor: getbackgroundColor(item?.weightType),
+                        paddingHorizontal: 25
                     }}
                 >
-                <View style={{flexDirection:"row",justifyContent:"space-between"}}>
-                    <Text>{item?.name}</Text>
-                    <Text>{item?.gender}</Text>
-                </View>
-                <View style={{flexDirection:"row",justifyContent:"space-between",marginTop:3}}>
-                    <Text>{item?.id}</Text>
-                    <Text>{item?.weightType}</Text>
-                </View>
+                <Text
+                    style={{
+                        color:"black",
+                        fontWeight:"400",
+                        fontSize:20
+                    }}
+                >
+                    {item?.name}
+                </Text>
+                <Text
+                    style={{
+                        color:"white",
+                        fontWeight:"400",
+                        fontSize:14
+                    }}
+                >
+                    {item?.id}
+                </Text>
                 </Pressable>
             }
         />
@@ -105,41 +141,52 @@ export default function UserListScreen() {
                 bottom:0,
                 left:0,
                 right:0,
-                backgroundColor: "rgba(0,0,0,0.5)"
+                backgroundColor: "rgba(0,0,0,0.4)"
             }}
             onPress={()=>{setModalVisible(false)}}
         />
         <View 
             style={{ 
                 backgroundColor: "white", 
-                paddingTop: 20, 
+                paddingTop: 40, 
                 paddingBottom: 30, 
-                paddingHorizontal:20,
-                borderTopLeftRadius: 20, 
-                borderTopRightRadius: 20, 
+                paddingHorizontal:30,
+                borderTopLeftRadius: 60, 
+                borderTopRightRadius: 60, 
                 position:"absolute",
                 bottom:0,
                 left:0,
                 right:0,
             }}
         >
-            <Text
-                style={{
-                    color:"black",
-                    fontWeight:"600",
-                    fontSize:20,
-                    paddingBottom: 5
-                }}
-            >
-                User Details
-            </Text>
+            <View style={{flexDirection:'row',alignItems:'center',justifyContent:"space-between"}}>
+                <Text
+                    style={{
+                        color:"black",
+                        fontWeight:"700",
+                        fontSize:20,
+                        paddingBottom: 5
+                    }}
+                >
+                    User Details
+                </Text>
+                <Pressable onPress={()=>setModalVisible(false)}>
+                    <MaterialIcons
+                        name="chevron-right"
+                        size={35}
+                        color={"black"}
+                        style={{ transform: [{ rotate: "90deg" }] }}
+                    />
+                </Pressable>
+            </View>
+
             <View
                 style={{flexDirection:"row",paddingTop:10}}
             >
                 <Text
                     style={{
                         color:"black",
-                        fontWeight:"600",
+                        fontWeight:"700",
                         fontSize:15,
                     }}
                 >
@@ -160,11 +207,11 @@ export default function UserListScreen() {
                 <Text
                     style={{
                         color:"black",
-                        fontWeight:"600",
+                        fontWeight:"700",
                         fontSize:15,
                     }}
                 >
-                    email:
+                    Email:
                 </Text>
                 <Text
                     style={{
@@ -181,7 +228,7 @@ export default function UserListScreen() {
                 <Text
                     style={{
                         color:"black",
-                        fontWeight:"600",
+                        fontWeight:"700",
                         fontSize:15,
                     }}
                 >
@@ -202,7 +249,7 @@ export default function UserListScreen() {
                 <Text
                     style={{
                         color:"black",
-                        fontWeight:"600",
+                        fontWeight:"700",
                         fontSize:15,
                     }}
                 >
@@ -223,7 +270,7 @@ export default function UserListScreen() {
                 <Text
                     style={{
                         color:"black",
-                        fontWeight:"600",
+                        fontWeight:"700",
                         fontSize:15,
                     }}
                 >
@@ -251,7 +298,7 @@ export default function UserListScreen() {
                     <Text
                         style={{
                             color:"black",
-                            fontWeight:"600",
+                            fontWeight:"700",
                             fontSize:20,
                             paddingTop:15
                         }}

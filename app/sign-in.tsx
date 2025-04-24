@@ -6,7 +6,7 @@ import PrimaryButton from "@/components/Button";
 import CustomTextInput from "@/components/TextInput";
 import { useState } from "react";
 import { useRouter } from "expo-router";
-import { collection, getDoc, doc } from "firebase/firestore";
+import { getDoc, doc } from "firebase/firestore";
 import { db } from "@/utils/firebase";
 
 export default function SignInScreen() {
@@ -54,7 +54,7 @@ export default function SignInScreen() {
   const handleSubmit = async () => {
     if (validateFields()) {
       setLoading(true)
-      const docRef = doc(db, "users", formValues.email); // Reference to the user document
+      const docRef = doc(db, "users", formValues.email.toLowerCase()); // Reference to the user document
       const docSnap = await getDoc(docRef); // Fetch the document
       if (docSnap.exists()) {
         const user = docSnap.data()
@@ -62,7 +62,7 @@ export default function SignInScreen() {
           setLoading(false)
           router.replace({
             pathname:"/(bottom-tabs)/dashboard",
-            params: {email: formValues.email}
+            params: {email: formValues.email.toLowerCase()}
           })
         }else{
           setLoading(false)

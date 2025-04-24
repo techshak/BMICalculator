@@ -1,11 +1,10 @@
-import { Pressable, ScrollView, Text, TextInput, View, StyleSheet, Alert, ActivityIndicator, TouchableOpacity, FlatList } from "react-native";
+import { Text, View, StyleSheet, Alert, ActivityIndicator, TouchableOpacity, FlatList } from "react-native";
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect } from "expo-router";
 import { useCallback, useContext, useState } from "react";
 import { AnimatedCircularProgress } from 'react-native-circular-progress';
-import * as Progress from 'react-native-progress';
 import { BMIContext } from '@/utils/bmi-context';
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "@/utils/firebase";
@@ -21,7 +20,8 @@ export default function Results() {
     gender: "",
     name: "",
     physique: "",
-    weightType:""
+    weightType:"",
+    bmiValue:0
   })
   const[progressValues,setProgressValues] = useState({
     color:"",
@@ -43,11 +43,10 @@ export default function Results() {
         setUserData(user)
         fetchMealPlans(user.weightType)
         setBMIProgress(user.weightType)
-        setHistory(docSnap.data().bmiHistory.reverse() || [])
+        setHistory(docSnap.data()?.bmiHistory?.reverse() || [])
         setLoading(false)
       }else{
         setLoading(false)
-        Alert.alert("Error","An error occured getting user data")
       }
     }catch(e){
       setLoading(false)
@@ -234,7 +233,7 @@ export default function Results() {
                             marginEnd:3
                           }}
                         />
-                        {`  Your BMI index result is ${progressValues.pointValue}`}
+                        {`  Your BMI index result is ${userData.bmiValue.toFixed(2)}`}
                       </Text>
                       <Text
                         style={{
@@ -305,9 +304,9 @@ export default function Results() {
                 :
                   <View
                     style={{
-                      // alignItems:"center"
                       alignItems:"center",
-                      flex:1
+                      flex:1,
+                      justifyContent:"center"
                     }}
                   >
                     <Text

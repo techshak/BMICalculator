@@ -4,7 +4,7 @@ import 'react-native-reanimated';
 import { SafeAreaView } from "react-native-safe-area-context";
 import PrimaryButton from "@/components/Button";
 import CustomTextInput from "@/components/TextInput";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "expo-router";
 import { getDoc, setDoc, doc } from "firebase/firestore";
 import { db } from "@/utils/firebase";
@@ -27,8 +27,7 @@ export default function SignUpScreen() {
     {value:'Non-Athletic', key:"Non-Athletic"}
   ]
   const [loading, setLoading] = useState(false);
-
-
+  
   const sendEmail = async(randomNumber:string)=>{
     fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",
@@ -69,7 +68,7 @@ export default function SignUpScreen() {
         }else{
           router.navigate({
             pathname:"/create-password",
-            params:{email:formValues.email}
+            params:{email:formValues.email.toLowerCase()}
           })
         }
         setLoading(false)
@@ -77,7 +76,7 @@ export default function SignUpScreen() {
       }
 
       // Use email as the document ID
-      const docRef = doc(db, "users", formValues.email);
+      const docRef = doc(db, "users", formValues.email.toLowerCase());
       const randomSixDigitNumber = Math.floor(100000 + Math.random() * 900000);
   
       await setDoc(docRef, {
@@ -96,13 +95,13 @@ export default function SignUpScreen() {
 
 
   const handleSubmit = () => {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // Basic email validation regex
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
     if (!formValues.name) {
       Alert.alert("Warning", "Please provide a name");
     } else if (!formValues.email) {
       Alert.alert("Warning", "Please provide an email address");
     } else if (!emailRegex.test(formValues.email)) {
-      Alert.alert("Warning", "Please provide a valid email address");
+      Alert.alert("Warning", "Please provide a valid email address 1");
     } else if (!formValues.gender) {
       Alert.alert("Warning", "Please select a gender");
     } else if (!formValues.physique) {

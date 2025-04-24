@@ -5,11 +5,11 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import PrimaryButton from "@/components/Button";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useContext, useState } from "react";
-import { MaterialIcons } from "@expo/vector-icons";
 import { AnimatedCircularProgress } from 'react-native-circular-progress';
 import { BMIContext } from '@/utils/bmi-context';
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "@/utils/firebase";
+import { MaterialIcons } from "@expo/vector-icons";
 
 export default function Profile() {
     const router = useRouter()
@@ -86,6 +86,43 @@ export default function Profile() {
       }
     }
 
+    const profileList=[
+      {
+        icon:"edit",
+        title: "Edit Personal Information",
+        hasArrow: false,
+        pressAction:null
+      },
+      {
+        icon:"auto-graph",
+        title: "Physical Stats",
+        hasArrow: true,
+        pressAction:null
+      },
+      {
+        icon:"refresh",
+        title: "Recalculate BMI",
+        hasArrow: true,
+        pressAction:()=>{
+          router.replace({
+            pathname:"/(bottom-tabs)/dashboard",
+            params: {email: userData.email}
+          })
+        }
+      },
+      {
+        icon:"notifications",
+        title: "Notification Preferences",
+        hasArrow: true,
+        pressAction:null
+      },
+      {
+        icon:"verified-user",
+        title: "Verify Your Identity",
+        hasArrow: true,
+        pressAction:null
+      },
+    ]
   return (
     <SafeAreaView
       style={{
@@ -129,85 +166,135 @@ export default function Profile() {
             {bmiData?.name || userData.name}
           </Text>
 
-         { loading?
-          <ActivityIndicator size={"large"} />
-         :
-          (userData?.weightType?.length>1 &&
-            <>
-              <AnimatedCircularProgress
-                size={screenWidth-50}
-                width={10}
-                fill={progressValues.progress}
-                tintColor={progressValues.color}
-                lineCap="round"
-                arcSweepAngle={180}
-                rotation={270}
-                backgroundColor="#000" 
-              />
-              <View
+          <ScrollView showsVerticalScrollIndicator={false} style={{width:"100%"}}>
+            { loading?
+              <ActivityIndicator size={"large"} />
+            :
+              (userData?.weightType?.length>1 &&
+                <>
+                  <AnimatedCircularProgress
+                    size={screenWidth-50}
+                    width={10}
+                    fill={progressValues.progress}
+                    tintColor={progressValues.color}
+                    lineCap="round"
+                    arcSweepAngle={180}
+                    rotation={270}
+                    backgroundColor="#000" 
+                  />
+                  <View
+                    style={{
+                      marginTop:-screenWidth/2
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color:"black",
+                        fontWeight:"bold",
+                        fontSize:25,
+                        textAlign:"center"
+                      }}
+                    >
+                      {userData.weightType}
+                    </Text>
+                    <View
+                      style={{
+                        height:34,
+                        width:34,
+                        borderRadius:10,
+                        backgroundColor: progressValues.color,
+                        alignSelf:"center",
+                        marginTop:5
+                      }}
+                    />
+                    <Text
+                      style={{
+                        color:"black",
+                        fontSize:10,
+                        textAlign:"center"
+                      }}
+                    >
+                      BMI Index
+                    </Text>
+
+                  </View>
+                  <PrimaryButton
+                    title="DOWNLOAD MEAL PLAN"
+                    textColor="#000"
+                    onPress={()=>{downloadMealPlan(userData?.weightType)}}
+                    extrabuttonStyles={{
+                      width:"100%",
+                      backgroundColor:progressValues.color,
+                      marginTop:50
+                    }}
+                  />
+                </>
+              )
+            }
+            <View style={{width:"100%"}}>
+              <Text
                 style={{
-                  marginTop:-screenWidth/2
+                  fontWeight:"500",
+                  fontSize:15,
+                  color: "#817C7C",
+                  marginEnd:5,
+                  paddingTop:20
                 }}
               >
-                <Text
+                Personal Information
+              </Text>
+            </View>
+            <View style={{width:"100%",marginVertical:20,borderRadius:20,overflow:'hidden',backgroundColor:"#F8F8F8",padding:7}}>
+              {profileList.map((item,index)=>(
+                <Pressable
+                  onPress={()=>{
+                    if(item.pressAction){
+                      item.pressAction()
+                    }
+                  }}
+                  key={index}
                   style={{
-                    color:"black",
-                    fontWeight:"bold",
-                    fontSize:25,
-                    textAlign:"center"
+                    flexDirection:"row",
+                    justifyContent:"space-between",
+                    alignItems:"center",
+                    padding:7,
+                    marginVertical:7,
+                    borderBottomWidth:index == profileList.length -1? 0:1,
+                    borderBottomColor:"#C8C8C8"
                   }}
                 >
-                  {userData.weightType}
-                </Text>
-                <View
-                  style={{
-                    height:34,
-                    width:34,
-                    borderRadius:10,
-                    backgroundColor: progressValues.color,
-                    alignSelf:"center",
-                    marginTop:5
-                  }}
-                />
-                <Text
-                  style={{
-                    color:"black",
-                    fontSize:10,
-                    textAlign:"center"
-                  }}
-                >
-                  BMI Index
-                </Text>
-
-              </View>
-              <PrimaryButton
-                title="DOWNLOAD MEAL PLAN"
-                textColor="#000"
-                onPress={()=>{downloadMealPlan(userData?.weightType)}}
-                extrabuttonStyles={{
-                  width:"100%",
-                  backgroundColor:progressValues.color,
-                  marginTop:50
-                }}
-              />
-
-              <PrimaryButton
-                title="RE-CALCULATE BMI"
-                onPress={()=>{
-                  router.replace({
-                    pathname:"/(bottom-tabs)/dashboard",
-                    params: {email: userData.email}
-                  })
-                }}
-                extrabuttonStyles={{
-                  width:"100%",
-                  marginTop:20
-                }}
-              />
-            </>
-          )
-          
-      }
+                  <View style={{flexDirection:'row',alignItems:"center",}}>
+                    <MaterialIcons name={item.icon} size={20} color={"black"}/>
+                    <Text
+                      style={{
+                        fontWeight:"500",
+                        fontSize:15,
+                        color: "#000",
+                        marginStart:10
+                      }}
+                    >
+                      {item.title}
+                    </Text>
+                  </View>
+                  {item.hasArrow&&
+                    <View
+                      style={{
+                        alignItems:"center",
+                        justifyContent:"center",
+                        height:15,
+                        width:15,
+                        backgroundColor:"#000",
+                        borderRadius:10
+                      }}
+                    >
+                      <MaterialIcons name="chevron-right" color={"white"}/>
+                    </View>
+                  }
+                  
+                </Pressable>
+              ))}
+            </View>
+          </ScrollView>
         </View>
       </View>
     </SafeAreaView>

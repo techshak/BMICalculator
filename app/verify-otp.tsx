@@ -13,6 +13,7 @@ export default function VerifyOTPScreen() {
 
   const router = useRouter();
   const [otp, setotp] = useState("");
+  const [isLoading, setLoading] = useState(false)
   const { email } = useLocalSearchParams();
   useEffect(()=>{
     if(otp.length === 6){
@@ -26,10 +27,12 @@ export default function VerifyOTPScreen() {
     } else if (otp.length<6) {
       Alert.alert("Warning", "Please provide a valid otp");
     }else {
-      const docRef = doc(db, "users", email); // Reference to the user document
+      setLoading(true)
+      const docRef = doc(db, "users", email.toString().toLocaleLowerCase()); // Reference to the user document
       const docSnap = await getDoc(docRef); // Fetch the document
 
       if (docSnap.exists()) {
+        setLoading(false)
         const user = docSnap.data()
         if(user.accountCode === Number(otp)){
           router.navigate({
@@ -42,7 +45,7 @@ export default function VerifyOTPScreen() {
         return;
       }
 
-      
+      setLoading(false)
     }
   };
 
@@ -122,6 +125,7 @@ export default function VerifyOTPScreen() {
 
       <PrimaryButton
         title="VERIFY"
+        isLoading={isLoading}
         onPress={()=>{handleSubmit()}}
         extrabuttonStyles={{width:"100%"}}
       />

@@ -20,7 +20,7 @@ const CustomTextInput=(props:{
         borderColor:"black",
         flexDirection:"row",
         paddingHorizontal:10,
-        paddingVertical:10,
+        height:55,
         ...props.extraContainerStyles,
       }}
     >
@@ -37,7 +37,7 @@ const CustomTextInput=(props:{
       <TextInput
         style={{
           flex:1,
-          fontSize:18
+          fontSize:18,
         }}
         placeholder={props.placeHolder || "Enter here"}
         value={props.value}

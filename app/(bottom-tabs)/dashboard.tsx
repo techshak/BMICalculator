@@ -79,11 +79,12 @@ export default function Dashboard() {
         };
     
         await updateDoc(docRef, {
+          bmiValue,
           weightType: category, // Adding the new field
           bmiHistory: arrayUnion(newBMIEntry), // Append to existing history
         });
         setLoading(false)
-        Alert.alert("Result",`You are ${category}, use the results tab to view meal plan`);
+        Alert.alert("Result",`Your BMI is ${bmiValue.toFixed(2)} and You are ${category}, use the results tab to view meal plan`);
       } catch (error) {
         setLoading(false)
         console.error("Error updating user: ", error);
@@ -93,12 +94,15 @@ export default function Dashboard() {
 
   const getUserDetails = async()=>{
     try {
-      const checkRef = doc(db, "users", email); // Reference to the user's document
+      const checkRef = doc(db, "users", email.toString().toLowerCase()); // Reference to the user's document
       const docSnap = await getDoc(checkRef); // Fetch the document
       if(docSnap.exists()){
         const user:any = docSnap.data()
         setUserData(user)
-        updateBMI(user)
+        updateBMI({
+          ...user,
+          email: email.toString().toLowerCase()
+        })
         setLoading(false)
       }else{
         setLoading(false)

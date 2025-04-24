@@ -31,19 +31,20 @@ export default function CreatePasswordScreen() {
       console.error("Email is required!");
       return;
     }
+    if(formValues.password.trim() !== formValues.verifyPassword.trim()){
+      Alert.alert("Error","Passwords do not match");
+      return
+    }
     setLoading(true)
-  
     try {
       const docRef = doc(db, "users", `${email}`.toLowerCase()); // Reference to the user document
-  
       await updateDoc(docRef, {
-        password: formValues.password, // Adding the new field
+        password: formValues.password.trim(), // Adding the new field
       });
       setLoading(false)
       setShowModal(true)
     } catch (error) {
       setLoading(false)
-      console.error("Error updating user: ", error);
       Alert.alert("Error","Failed to Complete Account setup, please try again");
     }
   };
@@ -196,7 +197,7 @@ export default function CreatePasswordScreen() {
 							onPress={()=>{
                 router.replace({
                   pathname:"/(bottom-tabs)/dashboard",
-                  params: {email: email}
+                  params: {email: email.toString().toLowerCase()}
                 })
               }}
 							extrabuttonStyles={{width:"100%"}}
