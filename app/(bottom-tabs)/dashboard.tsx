@@ -62,35 +62,39 @@ export default function Dashboard() {
   };
 
   const updateCategory = async (category:string, bmiValue:number) => {
-     
-      if (!email) {
-        console.error("Email is required!");
-        return;
-      }
-      setLoading(true)
-    
-      try {
-        const docRef = doc(db, "users", email); // Reference to the user document
+    if (!email) {
+      console.error("Email is required!");
+      return;
+    }
+    setLoading(true)
+  
+    try {
+      //@ts-ignore
+      const docRef = doc(db, "users", email); // Reference to the user document
 
-        const newBMIEntry = {
-          bmiValue,
-          category,
-          date: new Date().toISOString(),
-        };
-    
-        await updateDoc(docRef, {
-          bmiValue,
-          weightType: category, // Adding the new field
-          bmiHistory: arrayUnion(newBMIEntry), // Append to existing history
-        });
-        setLoading(false)
-        Alert.alert("Result",`Your BMI is ${bmiValue.toFixed(2)} and You are ${category}, use the results tab to view meal plan`);
-      } catch (error) {
-        setLoading(false)
-        console.error("Error updating user: ", error);
-        Alert.alert("Error","Failed to Complete Calculation, please try again");
+      const newBMIEntry = {
+        bmiValue,
+        category,
+        date: new Date().toISOString(),
+      };
+  
+      await updateDoc(docRef, {
+        bmiValue,
+        weightType: category, // Adding the new field
+        bmiHistory: arrayUnion(newBMIEntry), // Append to existing history
+      });
+      setLoading(false)
+      let resultText = `Your BMI is ${bmiValue.toFixed(2)} and You are ${category}, use the results tab to view meal plan`
+      if(bmiValue > 34.9){
+        resultText = `Your BMI is ${bmiValue.toFixed(2)} and You are ${category}, use the results tab to view meal plan\nVist you doctor for more specific steps and consultation.`
       }
-    };
+      Alert.alert("Result",`${resultText}`);
+    } catch (error) {
+      setLoading(false)
+      console.error("Error updating user: ", error);
+      Alert.alert("Error","Failed to Complete Calculation, please try again");
+    }
+  };
 
   const getUserDetails = async()=>{
     try {
@@ -118,20 +122,21 @@ export default function Dashboard() {
     getUserDetails()
   },[])
 
-  const getBMICategory = (bmiValue: any) => {
-
-    if (bmiValue < 18.5){ 
-      updateCategory("Underweight",bmiValue)
-    }
-    else if (bmiValue < 24.9) {
-      updateCategory("Normal", bmiValue)
-    }
-    else if (bmiValue < 29.9) {
-      updateCategory("Overweight", bmiValue)
+  const getBMICategory = (bmiValue: number) => {
+    if (bmiValue < 18.5) {
+      updateCategory("Underweight", bmiValue);
+    } else if (bmiValue < 24.9) {
+      updateCategory("Normal", bmiValue);
+    } else if (bmiValue < 29.9) {
+      updateCategory("Overweight (Pre-obese)", bmiValue);
+    } else if (bmiValue < 34.9) {
+      updateCategory("Obesity (Class I)", bmiValue);
+    } else if (bmiValue < 39.9) {
+      updateCategory("Obesity (Class II)", bmiValue);
     } else {
-      updateCategory("Obese", bmiValue)
-    };
-  };
+      updateCategory("Obesity (Class III)", bmiValue);
+    }
+  }  
 
   return (
     <SafeAreaView

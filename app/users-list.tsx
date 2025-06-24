@@ -1,9 +1,7 @@
-import { ActivityIndicator, Alert, FlatList, Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, FlatList, Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 import { SafeAreaView } from "react-native-safe-area-context";
-import PrimaryButton from "@/components/Button";
-import CustomTextInput from "@/components/TextInput";
 import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
 import { collection, getDocs, doc } from "firebase/firestore";
@@ -39,18 +37,22 @@ export default function UserListScreen() {
     }
   };  
 
-  const getbackgroundColor = (bmiCategory:string) => {
+  const getBackgroundColor = (bmiCategory: string) => {
     switch (bmiCategory) {
       case "Underweight":
-        return  "#8F8F8F"
+        return "#8F8F8F"; 
       case "Normal":
-        return  "#19EC58"
-      case "Overweight":
-        return "#FFAE00"
-      case "Obese":
-        return "#FF0000"
+        return "#19EC58"; 
+      case "Overweight (Pre-obese)":
+        return "#FFDC00"; 
+      case "Obesity (Class I)":
+        return "#FFAE00";
+      case "Obesity (Class II)":
+        return "#FF6A00";
+      case "Obesity (Class III)":
+        return "#FF0000";
       default:
-        return "#bdc3c7"
+        return "#BDC3C7"; 
     }
   };
 
@@ -107,7 +109,7 @@ export default function UserListScreen() {
                         borderRadius:30, 
                         padding:7,
                         marginBottom:15,
-                        backgroundColor: getbackgroundColor(item?.weightType),
+                        backgroundColor: getBackgroundColor(item?.weightType),
                         paddingHorizontal: 25
                     }}
                 >

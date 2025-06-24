@@ -35,6 +35,8 @@ export default function RootLayout() {
           <Stack.Screen name="sign-in" options={{ headerShown: false }}  />
           <Stack.Screen name="verify-otp" options={{ headerShown: false }}  />
           <Stack.Screen name="create-password" options={{ headerShown: false }}  />
+          <Stack.Screen name="edit-profile" options={{ headerShown: false }}  />
+          <Stack.Screen name="history" options={{ headerShown: false }}  />
           <Stack.Screen name="(bottom-tabs)" options={{ headerShown: false }}  />
           <Stack.Screen name="reset-password" options={{ headerShown: false }}  />
           <Stack.Screen name="admin-sign-in" options={{ headerShown: false }}  />

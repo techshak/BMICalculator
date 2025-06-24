@@ -33,7 +33,7 @@ export default function SignInScreen() {
     if (!formValues.email) {
       newErrors.email = "Email is required.";
       isValid = false;
-    } else if (!emailRegex.test(formValues.email)) {
+    } else if (!emailRegex.test(formValues.email.trim())) {
       newErrors.email = "Enter a valid email address.";
       isValid = false;
     }
@@ -54,15 +54,15 @@ export default function SignInScreen() {
   const handleSubmit = async () => {
     if (validateFields()) {
       setLoading(true)
-      const docRef = doc(db, "users", formValues.email.toLowerCase()); // Reference to the user document
+      const docRef = doc(db, "users", formValues.email.trim().toLowerCase()); // Reference to the user document
       const docSnap = await getDoc(docRef); // Fetch the document
       if (docSnap.exists()) {
         const user = docSnap.data()
-        if(user.email.toLowerCase() === formValues.email.toLowerCase()  && `${user.password}` === formValues.password){
+        if(user.email.toLowerCase() === formValues.email.trim().toLowerCase()  && `${user.password}` === formValues.password){
           setLoading(false)
           router.replace({
             pathname:"/(bottom-tabs)/dashboard",
-            params: {email: formValues.email.toLowerCase()}
+            params: {email: formValues.email.trim().toLowerCase()}
           })
         }else{
           setLoading(false)

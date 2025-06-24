@@ -8,7 +8,8 @@ const CustomTextInput=(props:{
   isPassword?: boolean,
   extraContainerStyles?:ViewStyle
   keyboardType?: KeyboardType,
-  maxLength?:number
+  maxLength?:number,
+  editable?:boolean,
 })=>{
   return(
     <View
@@ -45,6 +46,7 @@ const CustomTextInput=(props:{
         secureTextEntry={props.isPassword}
         keyboardType={props.keyboardType || "default"}
         maxLength={props.maxLength}
+        editable={props.editable || true}
       />
     </View>
   )

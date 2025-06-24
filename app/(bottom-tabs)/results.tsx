@@ -53,6 +53,7 @@ export default function Results() {
       Alert.alert("Error","An error occured getting user data")
     }
   }
+  
   const fetchMealPlans = async (bmiType:string) => {
     try {
       const docRef = doc(db, "bmiTypes", bmiType); // Fetch document for the BMI type
@@ -75,21 +76,26 @@ export default function Results() {
       return () => console.log("Screen unfocused"); // Cleanup function
     }, [])
   )
-  const setBMIProgress = (bmiCategory:string) => {
+
+  const setBMIProgress = (bmiCategory: string) => {
     switch (bmiCategory) {
       case "Underweight":
-        return setProgressValues({ progress: 20, color: "#8F8F8F", pointValue:"below 18 points"}); // Gray
+        return setProgressValues({ progress: 20, color: "#8F8F8F", pointValue: "below 18.5 points" }); // Gray
       case "Normal":
-        return setProgressValues({ progress: 40, color: "#19EC58", pointValue:"above 18 points but below 24" }); // Green
-      case "Overweight":
-        return setProgressValues({ progress: 60, color: "#FFAE00", pointValue:"above 25 points but below 29" }); // Yellow
-      case "Obese":
-        return setProgressValues({ progress: 80, color: "#FF0000", pointValue:"above 30 points" }); // Red
+        return setProgressValues({ progress: 40, color: "#19EC58", pointValue: "18.5 to 24.9 points" }); // Green
+      case "Overweight (Pre-obese)":
+        return setProgressValues({ progress: 60, color: "#FFDC00", pointValue: "25 to 29.9 points" }); // Yellow
+      case "Obesity (Class I)":
+        return setProgressValues({ progress: 70, color: "#FFAE00", pointValue: "30 to 34.9 points" }); // Orange
+      case "Obesity (Class II)":
+        return setProgressValues({ progress: 85, color: "#FF6A00", pointValue: "35 to 39.9 points" }); // Red-Orange
+      case "Obesity (Class III)":
+        return setProgressValues({ progress: 100, color: "#FF0000", pointValue: "40 points and above" }); // Deep Red
       default:
-        return setProgressValues({ progress: 1, color: "#bdc3c7", pointValue:""}); // Gray (Invalid category)
+        return setProgressValues({ progress: 0, color: "#bdc3c7", pointValue: "" }); // Fallback Gray
     }
   };
-
+  
 
   return (
     <SafeAreaView

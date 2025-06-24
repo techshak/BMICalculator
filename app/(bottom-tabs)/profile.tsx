@@ -1,4 +1,4 @@
-import { Alert, Pressable, ScrollView, Text, TextInput, View, Image, ActivityIndicator, Dimensions, Linking } from "react-native";
+import { Alert, Pressable, ScrollView, Text, TextInput, View, Image, ActivityIndicator, Dimensions, Linking, Modal } from "react-native";
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -27,27 +27,36 @@ export default function Profile() {
       progress:0,
       pointValue:""
     });
-    const screenWidth = Dimensions.get('window').width; // Get screen w
+    const [showModal, setShowModal] = useState(false);
+    const screenWidth = Dimensions.get('window').width;
+    const [allTips, setAllTips] = useState<{title:string,advice:string}[]>([])
+    const [currentTip, setCurrentTip]= useState({title:"Know Your BMI",advice:"Calculate your BMI to understand which weight category you fall into (underweight, healthy weight, overweight, or obese). Many online calculators are available."})
 
-    const setBMIProgress = (bmiCategory:string) => {
+    const setBMIProgress = (bmiCategory: string) => {
       switch (bmiCategory) {
         case "Underweight":
-          return setProgressValues({ progress: 20, color: "#8F8F8F", pointValue:"below 18 points"}); // Gray
+          return setProgressValues({ progress: 20, color: "#8F8F8F", pointValue: "below 18.5 points" }); // Gray
         case "Normal":
-          return setProgressValues({ progress: 40, color: "#19EC58", pointValue:"above 18 points but below 24" }); // Green
-        case "Overweight":
-          return setProgressValues({ progress: 60, color: "#FFAE00", pointValue:"above 25 points but below 29" }); // Yellow
-        case "Obese":
-          return setProgressValues({ progress: 80, color: "#FF0000", pointValue:"above 30 points" }); // Red
+          return setProgressValues({ progress: 40, color: "#19EC58", pointValue: "18.5 to 24.9 points" }); // Green
+        case "Overweight (Pre-obese)":
+          return setProgressValues({ progress: 60, color: "#FFDC00", pointValue: "25 to 29.9 points" }); // Yellow
+        case "Obesity (Class I)":
+          return setProgressValues({ progress: 70, color: "#FFAE00", pointValue: "30 to 34.9 points" }); // Orange
+        case "Obesity (Class II)":
+          return setProgressValues({ progress: 85, color: "#FF6A00", pointValue: "35 to 39.9 points" }); // Red-Orange
+        case "Obesity (Class III)":
+          return setProgressValues({ progress: 100, color: "#FF0000", pointValue: "40 points and above" }); // Deep Red
         default:
-          return setProgressValues({ progress: 1, color: "#bdc3c7", pointValue:""}); // Gray (Invalid category)
+          return setProgressValues({ progress: 0, color: "#bdc3c7", pointValue: "" }); // Fallback Gray
       }
     };
+    
   
     useFocusEffect(
       useCallback(() => {
         setLoading(true);
           getUserDetails() 
+          getHealthTips()
         return () => {}
       }, [])
     )
@@ -71,15 +80,32 @@ export default function Profile() {
       }
     }
 
+    const getHealthTips = async()=>{
+      try {
+        const checkRef = doc(db, "healthTips", "tips"); // Reference to the user's document
+        const docSnap = await getDoc(checkRef); // Fetch the document
+        if(docSnap.exists()){
+          const data = docSnap.data()
+          setAllTips(data.tips)
+        }
+      }catch(e){
+        Alert.alert("Error","An error occured getting user data")
+      }
+    }
+
     const downloadMealPlan = async(weightType:string)=>{
       switch (weightType) {
         case "Underweight":
           return Linking.openURL("https://docs.google.com/document/d/1S4m5efPBP0qDuW-_zSBHXJTCz4X032uRXWfofZt5DA4/export?format=pdf")
         case "Normal":
           return Linking.openURL("https://docs.google.com/document/d/1jWfhikYLBo91tyeW0qtbgyM4OJy0wIndJX0REdl8Gi0/export?format=pdf")
-        case "Overweight":
+        case "Overweight (Pre-obese)":
           return Linking.openURL("https://docs.google.com/document/d/136OjQHb0W6PGp5YI5Du5kwV_FcsjZKqUhhUaIM5Ujwo/export?format=pdf")
-        case "Obese":
+        case "Obesity (Class I)":
+          return Linking.openURL("https://docs.google.com/document/d/1hR0b1L7jj14EC-3umtIx73Ys7KHU-J89ff52tMrDVi8/export?format=pdf")
+        case "Obesity (Class II)":
+          return Linking.openURL("https://docs.google.com/document/d/1hR0b1L7jj14EC-3umtIx73Ys7KHU-J89ff52tMrDVi8/export?format=pdf")
+        case "Obesity (Class III)":
           return Linking.openURL("https://docs.google.com/document/d/1hR0b1L7jj14EC-3umtIx73Ys7KHU-J89ff52tMrDVi8/export?format=pdf")
         default:
           return Linking.openURL("https://docs.google.com/document/d/1jWfhikYLBo91tyeW0qtbgyM4OJy0wIndJX0REdl8Gi0/export?format=pdf")
@@ -88,16 +114,39 @@ export default function Profile() {
 
     const profileList=[
       {
+        icon:"favorite",
+        title: "Health Tip",
+        hasArrow: false,
+        pressAction:()=>{
+          if (allTips.length > 0) {
+            const randomIndex = Math.floor(Math.random() * allTips.length);
+            const randomObject = allTips[randomIndex];
+            setCurrentTip(randomObject);
+          }
+          setShowModal(true)
+        }
+      },
+      {
         icon:"edit",
         title: "Edit Personal Information",
-        hasArrow: false,
-        pressAction:null
+        hasArrow: true,
+        pressAction:()=>{
+          router.navigate({
+            pathname:"/edit-profile",
+            params: {email: userData.email}
+          })
+        }
       },
       {
         icon:"auto-graph",
         title: "Physical Stats",
         hasArrow: true,
-        pressAction:null
+        pressAction:()=>{
+          router.navigate({
+            pathname:"/history",
+            params: {email: userData.email}
+          })
+        }
       },
       {
         icon:"refresh",
@@ -111,18 +160,18 @@ export default function Profile() {
         }
       },
       {
-        icon:"notifications",
-        title: "Notification Preferences",
-        hasArrow: true,
-        pressAction:null
-      },
-      {
-        icon:"verified-user",
-        title: "Verify Your Identity",
-        hasArrow: true,
-        pressAction:null
+        icon:"logout",
+        title: "Log Out",
+        hasArrow: false,
+        pressAction:()=>{
+          router.replace({
+            pathname:"/sign-in",
+            params: {email: userData.email}
+          })
+        }
       },
     ]
+
   return (
     <SafeAreaView
       style={{
@@ -145,7 +194,6 @@ export default function Profile() {
         </Text>
         <View
           style={{
-            // alignItems:"center"
             alignItems:"center",
             flex:1
           }}
@@ -297,6 +345,68 @@ export default function Profile() {
           </ScrollView>
         </View>
       </View>
+      <Modal
+        visible={showModal}
+        transparent={true}
+      >
+        <Pressable
+          style={{
+            alignItems:"center",
+            justifyContent:"center",
+            flex:1,
+            padding:15,
+            backgroundColor: 'rgba(0, 0, 0, 0.5)'
+          }}
+          onPress={()=>setShowModal(false)}
+        >
+
+          <View
+            style={{
+              backgroundColor:"white",
+              borderRadius: 10,
+              width:"100%",
+              shadowColor: "#000",
+              shadowOffset: { width: 0, height: 4 }, 
+              shadowOpacity: 0.2, 
+              shadowRadius: 4, 
+              elevation: 5, 
+              overflow:"hidden",
+              height: 250,
+            }}
+          >
+            <View 
+              style={{
+                width:"100%",
+                backgroundColor:"black",
+                padding:15,
+                alignItems:"center"
+              }}
+            >
+              <Text
+                style={{
+                  color:"white",
+                  fontWeight:"bold",
+                  fontSize:18,
+                  textAlign:"center"
+                }}
+              >
+                {currentTip.title}
+              </Text>
+            </View>
+            
+            <Text
+              style={{
+                color:"#666666",
+                fontSize:18,
+                textAlign:"center",
+                padding:15,
+              }}
+            >
+               {currentTip.advice}
+            </Text>
+          </View>
+        </Pressable>
+      </Modal>
     </SafeAreaView>
   );
 }

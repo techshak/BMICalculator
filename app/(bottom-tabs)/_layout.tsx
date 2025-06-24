@@ -1,7 +1,6 @@
 import { HapticTab } from "@/components/HapticTab";
 import BlurTabBarBackground from "@/components/TabBarBackground";
 import { Tabs } from "expo-router";
-import { Platform } from "react-native";
 import { MaterialIcons } from "@expo/vector-icons";
 import {CustomTabButton} from "@/components/CustomTabBar";
 import BmiIcon from "@/assets/icons/Bmi";
